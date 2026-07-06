@@ -1,0 +1,9 @@
+bin/
+obj/
+.git/
+.vs/
+.vscode/
+App_Data/*.json
+README.md
+Dockerfile
+.dockerignore

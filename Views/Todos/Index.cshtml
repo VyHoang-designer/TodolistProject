@@ -1,0 +1,95 @@
+@model TodoFilterViewModel
+
+@{
+    ViewData["Title"] = "Todos";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 mb-1">Todo List</h1>
+        <p class="text-muted mb-0">Manage tasks, track status, and keep work organized.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">Add Todo</a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<form asp-action="Index" method="get" class="todo-filter mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-12 col-lg-5">
+            <label class="form-label" for="searchTerm">Search</label>
+            <input id="searchTerm" name="searchTerm" class="form-control" value="@Model.SearchTerm" placeholder="Search by title or description" />
+        </div>
+        <div class="col-6 col-lg-3">
+            <label class="form-label" for="status">Status</label>
+            <select id="status" name="status" class="form-select">
+                <option value="all" selected="@(Model.Status == "all")">All</option>
+                <option value="active" selected="@(Model.Status == "active")">Active</option>
+                <option value="completed" selected="@(Model.Status == "completed")">Completed</option>
+            </select>
+        </div>
+        <div class="col-6 col-lg-2">
+            <label class="form-label" for="sortBy">Sort</label>
+            <select id="sortBy" name="sortBy" class="form-select">
+                <option value="newest" selected="@(Model.SortBy == "newest")">Newest</option>
+                <option value="oldest" selected="@(Model.SortBy == "oldest")">Oldest</option>
+                <option value="title" selected="@(Model.SortBy == "title")">Title</option>
+            </select>
+        </div>
+        <div class="col-12 col-lg-2 d-grid">
+            <button type="submit" class="btn btn-outline-primary">Apply</button>
+        </div>
+    </div>
+</form>
+
+@if (!Model.Todos.Any())
+{
+    <div class="empty-state text-center">
+        <h2 class="h5">No todos found</h2>
+        <p class="text-muted mb-3">Create a new todo or change your search/filter options.</p>
+        <a asp-action="Create" class="btn btn-primary">Create first todo</a>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var todo in Model.Todos)
+        {
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="card todo-card h-100 @(todo.IsCompleted ? "todo-completed" : "")">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+                            <h2 class="h5 mb-0">@todo.Title</h2>
+                            <span class="badge @(todo.IsCompleted ? "text-bg-success" : "text-bg-warning")">
+                                @(todo.IsCompleted ? "Completed" : "Active")
+                            </span>
+                        </div>
+                        <p class="text-muted small mb-3">Created @todo.CreatedAt.ToString("dd/MM/yyyy HH:mm")</p>
+                        <p class="card-text flex-grow-1">
+                            @(string.IsNullOrWhiteSpace(todo.Description) ? "No description." : todo.Description)
+                        </p>
+                        <div class="d-flex flex-wrap gap-2 mt-3">
+                            <form asp-action="ToggleStatus" asp-route-id="@todo.Id" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm @(todo.IsCompleted ? "btn-outline-warning" : "btn-outline-success")">
+                                    @(todo.IsCompleted ? "Mark active" : "Mark done")
+                                </button>
+                            </form>
+                            <a asp-action="Edit" asp-route-id="@todo.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            <form asp-action="Delete" asp-route-id="@todo.Id" method="post" onsubmit="return confirm('Delete this todo?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
